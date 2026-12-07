@@ -182,7 +182,7 @@ with col_info:
                 + (f" (CDOT AADT {sel.aadt:,.0f})" if sel.aadt > 0 else ""))
     elif sel.status in ("bridge", "disconnects"):
         if sel.lost_trips > 0:
-            st.metric("If closed", f"{sel.lost_trips:,.0f} trips stranded")
+            st.metric("Trips stranded", f"{sel.lost_trips:,.0f}")
             st.metric("Traffic today", f"{sel.base_flow_2way:,.0f} veh/h", f"v/c {sel.base_vc_max:.2f}",
                       delta_color="off", delta_arrow="off")
             st.error(f"Strands {sel.lost_trips:,.0f} trips: no other route in the model, so no travel-time score")
