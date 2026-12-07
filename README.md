@@ -3,6 +3,8 @@
 Interactive map of how much total network travel time (AM peak hour) rises when one Denver road is fully closed,
 and where the traffic re-routes. Pick a road from the list or click it on the map.
 
+**Live app:** https://denver-road-criticality.streamlit.app
+
 Results come from an exact static user-equilibrium re-solve for every road (6,235 closures, Frank-Wolfe, relative
 gap 1e-4) on the Denver metro network: 4,563 nodes, 7,760 roads, 778 census-tract zones + 89 external stations,
 384,946 AM-peak trips (LODES 2022 gravity demand calibrated to CDOT counts).
