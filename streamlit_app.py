@@ -203,7 +203,7 @@ with tab1:
         t = det[det.road != road].merge(roads[["road", "name", "fc_name", "base_flow_2way"]], on="road")
         t = t.assign(after=t.base_flow_2way + t.delta).sort_values("delta", key=np.abs, ascending=False)
         st.caption(f"{(t.delta > 0).sum():,} roads gain, {(t.delta < 0).sum():,} lose "
-                   f"(≥ {load_detours(_version("detours.npz"))[5]:.0f} veh/h)")
+                   f"(≥ {load_detours(_version('detours.npz'))[5]:.0f} veh/h)")
         show = t.head(30).rename(columns={"name": "Road", "fc_name": "Class", "base_flow_2way": "Before",
                                           "after": "After", "delta": "Change", "vc_after": "v/c after"})
         st.dataframe(show[["Road", "Class", "Before", "After", "Change", "v/c after"]], hide_index=True,
