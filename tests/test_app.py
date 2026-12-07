@@ -9,7 +9,7 @@ pytestmark = pytest.mark.skipif(not (ROOT / "data/detours.npz").exists(),
                                 reason="run scripts/build_app_data.py first")
 
 # one road per status: bridge, no_flow, disconnects, top-ranked solved, solved within noise
-CASES = [(396, "Cuts the network"), (599, "No traffic in the model"), (2355, "Strands 417 trips"),
+CASES = [(396, "Strands 345 trips"), (396, "Study-area edge"), (599, "No traffic in the model"), (2355, "Strands 417 trips"),
          (7587, "Detours reach"), (4407, "within solver noise")]
 
 

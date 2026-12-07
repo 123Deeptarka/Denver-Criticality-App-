@@ -54,9 +54,10 @@ def load_roads():
 
 
 def _tip(row):
+    cut = (f"strands {row.lost_trips:,.0f} trips" + (" (study-area edge)" if row.lost_ext_share >= 0.5 else "")
+           if row.lost_trips > 0 else "cuts off a part with no trips")
     s = {"solved": f"{row.d_vh:+,.0f} veh-h ({row.d_tstt_pct:+.2f}%) if closed",
-         "no_flow": "no traffic in model", "bridge": "cuts the network in two",
-         "disconnects": "strands some trips"}.get(row.status, row.status)
+         "no_flow": "no traffic in model", "bridge": cut, "disconnects": cut}.get(row.status, row.status)
     return f"<b>{row.name}</b><br/>{row.fc_name}<br/>{s}"
 
 
@@ -173,10 +174,19 @@ with col_info:
     elif sel.status == "no_flow":
         st.info("No traffic in the model: score 0"
                 + (f" (CDOT AADT {sel.aadt:,.0f})" if sel.aadt > 0 else ""))
-    elif sel.status == "bridge":
-        st.error("Cuts the network in two: no score")
-    elif sel.status == "disconnects":
-        st.error(f"Strands {sel.lost_trips:,.0f} trips: no score")
+    elif sel.status in ("bridge", "disconnects"):
+        if sel.lost_trips > 0:
+            st.metric("If closed", f"{sel.lost_trips:,.0f} trips stranded")
+            st.metric("Traffic today", f"{sel.base_flow_2way:,.0f} veh/h", f"v/c {sel.base_vc_max:.2f}",
+                      delta_color="off", delta_arrow="off")
+            st.error(f"Strands {sel.lost_trips:,.0f} trips: no other route in the model, so no travel-time score")
+            if sel.lost_ext_share >= 0.5:
+                st.info("Study-area edge: these trips enter or leave the region on this road. "
+                        "Real detours run outside the modelled area.")
+            else:
+                st.info("Only access in the model; local streets (not modelled) may offer a detour.")
+        else:
+            st.info("Cuts off a part of the network with no trips: score 0")
 
 # ---------------------------------------------------------------- tables
 tab1, tab2, tab3 = st.tabs(["Detours", "Ranking", "About"])
@@ -215,5 +225,6 @@ with tab3:
 - **Score:** change in total network travel time when the road (both directions) is closed and traffic re-routes.
 - **Scope:** AM peak hour, fixed demand, one closure at a time.
 - **Noise:** changes under ~17 veh-h are negligible.
+- **No score:** 117 roads are the only route in the model for trips entering or leaving the region at the study-area edge; the app shows the trips stranded instead.
 - **Upper bounds:** when detours go far over capacity, or near the study-area edge, scores are overstated; the ranking is more reliable.
 """)

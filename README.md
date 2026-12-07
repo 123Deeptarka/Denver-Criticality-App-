@@ -27,7 +27,7 @@ Opens at http://localhost:8501.
 | File | What it is |
 |---|---|
 | `streamlit_app.py` | The app |
-| `data/roads.parquet` | One row per road: attributes, score (`d_tstt`, veh-min), rank, status, map geometry (WGS84) |
+| `data/roads.parquet` | One row per road: attributes, score (`d_tstt`, veh-min), rank, status, trips stranded (`lost_trips`, `lost_ext_share`), map geometry (WGS84) |
 | `data/detours.npz` | Per closure: roads whose two-way flow changes by at least 25 veh/h |
 | `.streamlit/config.toml` | Dark theme |
 | `requirements.txt` | Python packages |
@@ -44,8 +44,12 @@ network travel time (veh-min in the peak hour). Roads are ranked by that increas
 |---|---|---|
 | solved | 6,232 | Scored and ranked |
 | no_flow | 1,411 | No traffic in the model, score 0 |
-| bridge | 114 | Closing it cuts the network in two, no score |
-| disconnects | 3 | Closing it strands trips (one-way streets), no score |
+| bridge | 114 | Closing it cuts the network in two; the app shows the trips stranded instead of a score |
+| disconnects | 3 | Closing it strands trips (one-way streets); trips stranded shown instead |
+
+All 116 bridge / disconnect roads that strand trips are the only route in the model for trips entering or leaving
+the region at the study-area edge (external stations). Real detours run outside the modelled area, so these are
+boundary effects rather than proof the road is irreplaceable.
 
 ## Limits
 
