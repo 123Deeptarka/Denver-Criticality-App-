@@ -28,8 +28,14 @@ st.set_page_config(page_title="Denver road criticality", layout="wide")
 
 
 # ---------------------------------------------------------------- data
+def _version(f):
+    """Cache key that changes when a data file is replaced (redeploys keep the old cache otherwise)."""
+    st_ = (DATA / f).stat()
+    return f"{st_.st_size}-{st_.st_mtime_ns}"
+
+
 @st.cache_data
-def load_roads():
+def load_roads(version=None):
     r = pd.read_parquet(DATA / "roads.parquet")
     r["path"] = r.path.map(json.loads)
     r["name"] = r.name.replace("", "(unnamed)")
@@ -62,14 +68,14 @@ def _tip(row):
 
 
 @st.cache_data
-def load_detours():
+def load_detours(version=None):
     z = np.load(DATA / "detours.npz")
     pos = {int(c): i for i, c in enumerate(z["closure"])}
     return pos, z["indptr"], z["road"], z["delta"], z["vc"].astype(float), float(z["min_delta"])
 
 
 def detour(road):
-    pos, ip, rd, dl, vc, _ = load_detours()
+    pos, ip, rd, dl, vc, _ = load_detours(_version("detours.npz"))
     if road not in pos:
         return None
     i = pos[road]
@@ -90,7 +96,7 @@ def selected_layers(row):
                       get_line_width=3, line_width_units="'pixels'")]
 
 
-roads = load_roads()
+roads = load_roads(_version("roads.parquet"))
 by_road = roads.set_index("road")
 labels = roads.sort_values(["rank", "name"], na_position="last").label.tolist()
 label_to_road = dict(zip(roads.label, roads.road))
@@ -197,7 +203,7 @@ with tab1:
         t = det[det.road != road].merge(roads[["road", "name", "fc_name", "base_flow_2way"]], on="road")
         t = t.assign(after=t.base_flow_2way + t.delta).sort_values("delta", key=np.abs, ascending=False)
         st.caption(f"{(t.delta > 0).sum():,} roads gain, {(t.delta < 0).sum():,} lose "
-                   f"(≥ {load_detours()[5]:.0f} veh/h)")
+                   f"(≥ {load_detours(_version("detours.npz"))[5]:.0f} veh/h)")
         show = t.head(30).rename(columns={"name": "Road", "fc_name": "Class", "base_flow_2way": "Before",
                                           "after": "After", "delta": "Change", "vc_after": "v/c after"})
         st.dataframe(show[["Road", "Class", "Before", "After", "Change", "v/c after"]], hide_index=True,
